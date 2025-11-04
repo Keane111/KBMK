@@ -9,21 +9,7 @@ export function VisionMission() {
       <div className="container mx-auto px-6 lg:px-12 space-y-16 text-center">
 
         {/* Organization Structure */}
-        <div>
-          <h2 className="text-3xl md:text-4xl font-bold text-kbmk-red mb-8">
-            Organization Structure
-          </h2>
-
-          <div className="flex justify-center">
-            <Image
-              src="/images/Structure.jpg" // path gambar
-              alt="Organization Structure"
-              width={300}
-              height={200}
-              className="rounded-lg shadow-lg"
-            />
-          </div>
-        </div>
+       
 
         {/* Vision */}
         <section className="space-y-4">

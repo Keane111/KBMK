@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
-import "react-quill/dist/quill.snow.css";
+// 🆕 Ganti react-quill ke react-quill-new (fix React 18 issue)
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
+import "react-quill-new/dist/quill.snow.css";
 
 // ✅ Supabase setup
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -24,7 +25,7 @@ const Page = () => {
   const [articles, setArticles] = useState<any[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  // ✅ Quill setup with custom image uploader
+  // ✅ Custom toolbar dengan upload gambar ke Supabase langsung dari Quill
   const modules = useMemo(
     () => ({
       toolbar: {
@@ -38,8 +39,8 @@ const Page = () => {
         handlers: {
           image: async function (this: any) {
             const input = document.createElement("input");
-            input.setAttribute("type", "file");
-            input.setAttribute("accept", "image/*");
+            input.type = "file";
+            input.accept = "image/*";
             input.click();
 
             input.onchange = async () => {
@@ -48,11 +49,11 @@ const Page = () => {
 
               try {
                 const filePath = `articles/${Date.now()}_${file.name}`;
-                const { error } = await supabase.storage
+                const { error: uploadError } = await supabase.storage
                   .from("articles")
                   .upload(filePath, file);
 
-                if (error) throw error;
+                if (uploadError) throw uploadError;
 
                 const { data } = supabase.storage
                   .from("articles")
@@ -80,8 +81,7 @@ const Page = () => {
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) console.error(error);
-    else setArticles(data || []);
+    if (!error && data) setArticles(data);
   };
 
   useEffect(() => {
@@ -100,52 +100,45 @@ const Page = () => {
     try {
       let imageUrl = "";
 
-      // 🔹 Upload gambar baru jika ada
       if (imageFile) {
         const filePath = `articles/${Date.now()}_${imageFile.name}`;
         const { error: uploadError } = await supabase.storage
           .from("articles")
           .upload(filePath, imageFile);
-
         if (uploadError) throw uploadError;
 
         const { data } = supabase.storage
           .from("articles")
           .getPublicUrl(filePath);
-
         imageUrl = data.publicUrl;
       }
 
       if (editingId) {
-        // 🔹 Ambil data lama supaya gambar lama tidak hilang
-        const { data: oldData, error: fetchError } = await supabase
+        // update artikel
+        const { data: oldData } = await supabase
           .from("articles")
           .select("image_url")
           .eq("id", editingId)
           .single();
 
-        if (fetchError) throw fetchError;
-
-        // 🔁 Update artikel
-        const updates: any = {
+        const updates = {
           title,
           category,
           author,
           content: article,
-          image_url: imageUrl || oldData?.image_url, // gunakan lama jika tidak upload baru
+          image_url: imageUrl || oldData?.image_url,
         };
 
-        const { error: updateError } = await supabase
+        const { error } = await supabase
           .from("articles")
           .update(updates)
           .eq("id", editingId);
 
-        if (updateError) throw updateError;
-
+        if (error) throw error;
         alert("✅ Artikel berhasil diperbarui!");
-        router.push("/"); // balik ke home
+        router.push("/");
       } else {
-        // ➕ Tambah artikel baru
+        // tambah artikel baru
         const { error } = await supabase.from("articles").insert([
           {
             title,
@@ -156,21 +149,17 @@ const Page = () => {
             created_at: new Date().toISOString(),
           },
         ]);
-
         if (error) throw error;
-
         alert("✅ Artikel berhasil dipublikasikan!");
       }
 
-      // Reset form
       setTitle("");
       setArticle("");
       setImageFile(null);
       setEditingId(null);
       fetchArticles();
-    } catch (error) {
-      console.error(error);
-      alert("❌ Gagal menyimpan artikel: " + (error as Error).message);
+    } catch (err) {
+      alert("❌ Gagal menyimpan artikel: " + (err as Error).message);
     } finally {
       setIsSubmitting(false);
     }
@@ -179,24 +168,22 @@ const Page = () => {
   // ✅ Hapus artikel
   const handleDelete = async (id: number) => {
     if (!confirm("Yakin ingin menghapus artikel ini?")) return;
-
     const { error } = await supabase.from("articles").delete().eq("id", id);
-    if (error) {
-      alert("❌ Gagal menghapus artikel.");
-    } else {
+    if (error) alert("❌ Gagal menghapus artikel.");
+    else {
       alert("🗑️ Artikel berhasil dihapus!");
       fetchArticles();
     }
   };
 
-  // ✅ Edit artikel (prefill form)
+  // ✅ Edit artikel
   const handleEdit = (art: any) => {
     setEditingId(art.id);
     setTitle(art.title);
     setCategory(art.category);
     setAuthor(art.author);
     setArticle(art.content);
-    setImageFile(null); // biar user bisa upload baru
+    setImageFile(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -214,9 +201,8 @@ const Page = () => {
         ✍️ {editingId ? "Edit Artikel" : "Tambah Artikel / News"}
       </h1>
 
-      {/* Form Tambah/Edit */}
+      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Judul */}
         <div>
           <label className="block font-medium text-gray-700 mb-1">Judul</label>
           <input
@@ -229,7 +215,6 @@ const Page = () => {
           />
         </div>
 
-        {/* Kategori */}
         <div>
           <label className="block font-medium text-gray-700 mb-1">Kategori</label>
           <select
@@ -242,7 +227,6 @@ const Page = () => {
           </select>
         </div>
 
-        {/* Penulis */}
         <div>
           <label className="block font-medium text-gray-700 mb-1">Penulis</label>
           <input
@@ -253,22 +237,18 @@ const Page = () => {
           />
         </div>
 
-        {/* Upload gambar utama */}
         <div>
           <label className="block font-medium text-gray-700 mb-1">
             Upload Gambar Utama
           </label>
-          <div className="border-dashed border-2 rounded-md p-3 text-center">
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              className="block mx-auto"
-            />
-          </div>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+            className="block w-full"
+          />
         </div>
 
-        {/* Isi Artikel */}
         <div>
           <label className="block font-medium text-gray-700 mb-2">
             Isi Artikel
@@ -282,7 +262,6 @@ const Page = () => {
           />
         </div>
 
-        {/* Tombol Submit */}
         <button
           type="submit"
           className="w-full bg-blue-600 text-white py-2 rounded-md font-semibold hover:bg-blue-700"
@@ -298,9 +277,7 @@ const Page = () => {
 
       {/* Daftar Artikel */}
       <div className="mt-10">
-        <h2 className="text-xl font-bold mb-3 text-gray-800">
-          📚 Daftar Artikel
-        </h2>
+        <h2 className="text-xl font-bold mb-3 text-gray-800">📚 Daftar Artikel</h2>
         {articles.length === 0 ? (
           <p className="text-gray-500">Belum ada artikel.</p>
         ) : (
@@ -340,4 +317,3 @@ const Page = () => {
 };
 
 export default Page;
-  

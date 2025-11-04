@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 82, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/USER/Videos/KBMK-master-2/KBMK-master-2/src/app/api/organization/route.ts"],"sourcesContent":["import { createClient } from \"@supabase/supabase-js\";\r\nimport { NextResponse } from \"next/server\";\r\n\r\nconst supabase = createClient(\r\n  process.env.NEXT_PUBLIC_SUPABASE_URL!,\r\n  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!\r\n);\r\n\r\nexport async function GET() {\r\n  const { data, error } = await supabase\r\n    .from(\"organization_structure\")\r\n    .select(\"*\")\r\n    .order(\"order_level\", { ascending: true });\r\n\r\n  if (error) {\r\n    return NextResponse.json({ error: error.message }, { status: 500 });\r\n  }\r\n\r\n  return NextResponse.json(data);\r\n}\r\n"],"names":[],"mappings":";;;;AAAA;AACA;;;AAEA,MAAM,WAAW,IAAA,yMAAY;AAKtB,eAAe;IACpB,MAAM,EAAE,IAAI,EAAE,KAAK,EAAE,GAAG,MAAM,SAC3B,IAAI,CAAC,0BACL,MAAM,CAAC,KACP,KAAK,CAAC,eAAe;QAAE,WAAW;IAAK;IAE1C,IAAI,OAAO;QACT,OAAO,gJAAY,CAAC,IAAI,CAAC;YAAE,OAAO,MAAM,OAAO;QAAC,GAAG;YAAE,QAAQ;QAAI;IACnE;IAEA,OAAO,gJAAY,CAAC,IAAI,CAAC;AAC3B","debugId":null}}]
+}

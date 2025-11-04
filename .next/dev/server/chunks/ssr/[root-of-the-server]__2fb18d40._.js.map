@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 13, "column": 0}, "map": {"version":3,"sources":[],"names":[],"mappings":"","debugId":null}},
+    {"offset": {"line": 17, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/USER/Videos/KBMK-master-2/KBMK-master-2/src/app/1121311/organization/page.tsx"],"sourcesContent":["import OrganizationAdmin from \"@/components/organization-admin\";\r\n\r\nexport default function OrganizationPage() {\r\n  return (\r\n    <div className=\"min-h-screen bg-gray-100\">\r\n      <OrganizationAdmin />\r\n    </div>\r\n  );\r\n}\r\n"],"names":[],"mappings":";;;;;AAAA;;;AAEe,SAAS;IACtB,qBACE,8OAAC;QAAI,WAAU;kBACb,cAAA,8OAAC,sJAAiB;;;;;;;;;;AAGxB","debugId":null}}]
+}

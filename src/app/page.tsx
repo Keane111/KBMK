@@ -9,6 +9,10 @@ import EventsSection from "@/components/events/ui/events-section";
 import { ContactSection } from "@/components/contact-section";
 import { createClient } from "@supabase/supabase-js";
 import React, { useEffect, useState } from "react";
+import OrganizationStructure from "@/components/organization-structure";
+
+
+
 
 // 🔗 buat koneksi Supabase
 const supabase = createClient(
@@ -44,8 +48,10 @@ export default function Home() {
       <Header />
       <HeroSection />
       <AboutSection />
+      <OrganizationStructure />
       <VisionMission />
       <ArticlesSection />
+      
 
       {/* Event section */}
       {loading ? (

@@ -1,70 +1,66 @@
 "use client";
 
-import React from "react";
+import { useRouter } from "next/navigation";
 
 export default function EventsSection({ events }: { events: any[] }) {
-  if (events.length === 0)
+  const router = useRouter();
+
+  if (!events || events.length === 0) {
     return (
-      <div className="text-center text-gray-600 py-20">
-        Belum ada event yang akan datang.
+      <div className="text-center text-gray-500 py-10">
+        Belum ada event tersedia.
       </div>
     );
+  }
 
-  const [first, ...rest] = events;
+  // ambil hanya 3 event terbaru buat di Home
+  const displayedEvents = events.slice(0, 3);
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-10">
-      {/* Bagian Judul */}
-      <h2 className="text-5xl font-bold text-red mt-4 mb-12 text-center">
-        Events
-      </h2>
+    <section className="py-16 bg-gray-50">
+      <div className="max-w-6xl mx-auto px-6">
+        <h2 className="text-3xl font-bold mb-8 text-center">🎉 Event Terbaru</h2>
 
-      {/* Bagian Upcoming */}
-      <h1 className="text-3xl font-bold text-red-700 mb-6">Upcoming</h1>
-      <div className="grid md:grid-cols-3 gap-8 items-stretch">
-        {/* Event utama */}
-        {first && (
-          <div className="md:col-span-2 border-2 border-red-700 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="w-full h-72 overflow-hidden">
-              <img
-                src={first.image_url || "/placeholder.png"}
-                alt={first.title}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-              />
-            </div>
-            <div className="p-5">
-              <h2 className="text-2xl font-semibold mb-2">{first.title}</h2>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                {first.description?.slice(0, 200) || "Tidak ada deskripsi."}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Event kecil */}
-        <div className="flex flex-col gap-6">
-          {rest.slice(0, 2).map((ev) => (
+        <div className="grid md:grid-cols-3 gap-6">
+          {displayedEvents.map((event) => (
             <div
-              key={ev.id}
-              className="flex border-2 border-red-700 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300"
+              key={event.id}
+              className="border rounded-xl bg-white shadow hover:shadow-md transition p-4 flex flex-col justify-between"
             >
-              <div className="w-1/2 h-40 overflow-hidden">
+              {event.image_url && (
                 <img
-                  src={ev.image_url || "/placeholder.png"}
-                  alt={ev.title}
-                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
+                  src={event.image_url}
+                  alt={event.title}
+                  className="rounded-lg w-full h-40 object-cover mb-3"
                 />
-              </div>
-              <div className="p-4 w-1/2 flex flex-col justify-between">
-                <h3 className="font-semibold text-lg">{ev.title}</h3>
-                <p className="text-xs text-gray-600 line-clamp-4 leading-snug">
-                  {ev.description?.slice(0, 120) || "Tidak ada deskripsi."}
-                </p>
-              </div>
+              )}
+
+              <h3 className="text-xl font-semibold mb-2">{event.title}</h3>
+              <p className="text-gray-600 text-sm mb-2">{event.date}</p>
+              <p className="text-gray-500 text-sm line-clamp-2 mb-4">
+                {event.description?.replace(/<[^>]*>?/gm, "").slice(0, 100)}...
+              </p>
+
+              <button
+                onClick={() => router.push(`/events/${event.id}`)}
+                className="mt-auto bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition"
+              >
+                Lihat Detail
+              </button>
             </div>
           ))}
         </div>
+
+        {/* Tombol Lihat Semua */}
+        <div className="text-center mt-8">
+          <button
+            onClick={() => router.push("/events")}
+            className="bg-gray-700 text-white px-6 py-2 rounded-md hover:bg-gray-800 transition"
+          >
+            Lihat Semua Event
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
